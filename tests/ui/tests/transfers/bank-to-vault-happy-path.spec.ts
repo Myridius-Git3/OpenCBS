@@ -1,24 +1,38 @@
-import { test } from '../../fixtures/auth.fixture';
-import { ROUTES } from '../../utils/routes';
+test('Transfer happy path moves funds', async ({ page }) => {
+  // Step: Navigate to transfers page
+  await page.goto(ROUTES.transfers);
+  await expect(page.getByRole('heading', { name: 'Transfers' })).toBeVisible();
 
-test.describe('Bank to Vault', () => {
-  test('happy path E2E transfer succeeds', async ({ authedPage, bankToVaultPage }) => {
-    await bankToVaultPage.open();
-    await bankToVaultPage.expectLoaded();
+  // Step: Click "New Transfer" button
+  await page.getByRole('button', { name: 'New Transfer' }).click();
+  await expect(page.getByRole('heading', { name: 'Create Transfer' })).toBeVisible();
 
-    await bankToVaultPage.selectBankAccount('');
-    await bankToVaultPage.selectVault();
-    await bankToVaultPage.fillAmount('10');
-    await bankToVaultPage.fillChequeNumber('CHQ-E2E-001');
-    await bankToVaultPage.fillChequePayee('E2E Test Payee');
-    await bankToVaultPage.selectPersonInCharge('Admin');
-    await bankToVaultPage.fillDescription('Happy path E2E transfer');
+  // Step: Select "Bank to Vault" transfer type
+  await page.getByLabel('Transfer Type').click();
+  await page.getByRole('option', { name: 'Bank to Vault' }).click();
 
-    await bankToVaultPage.expectTransferButtonEnabled();
-    await bankToVaultPage.clickTransfer();
-    await bankToVaultPage.confirmYes();
+  // Step: Enter source bank account
+  await page.getByLabel('Source Account').fill('1234567890');
 
-    await bankToVaultPage.expectSuccessToast();
-    await bankToVaultPage.expectUrl(ROUTES.transfers.hub);
-  });
+  // Step: Enter destination vault
+  await page.getByLabel('Destination Vault').fill('VAULT-001');
+
+  // Step: Enter transfer amount
+  await page.getByLabel('Amount').fill('1000.00');
+
+  // Step: Enter transfer description
+  await page.getByLabel('Description').fill('Test transfer for happy path');
+
+  // Step: Submit the transfer
+  await page.getByRole('button', { name: 'Submit Transfer' }).click();
+
+  // Step: Verify success message appears
+  await expect(page.getByText('Transfer completed successfully')).toBeVisible();
+
+  // Step: Verify redirect to transfers list
+  await expect(page).toHaveURL(ROUTES.transfers);
+
+  // Step: Verify transfer appears in recent transfers list
+  await expect(page.getByText('VAULT-001')).toBeVisible();
+  await expect(page.getByText('1000.00')).toBeVisible();
 });
