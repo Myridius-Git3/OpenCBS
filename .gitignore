@@ -1,0 +1,5 @@
+.claude
+/docs
+*.MD
+*.md
+test_case_import.json
